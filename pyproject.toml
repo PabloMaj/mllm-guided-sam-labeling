@@ -1,0 +1,102 @@
+[project]
+name = "mg-sam-al"
+version = "1.0.0"
+description = "MLLM-Guided SAM-Assisted Labeling for Data-Efficient Object Detection"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.13"
+# Versions used to produce the results reported in the paper.
+dependencies = [
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    # ultralytics: see the "paper" / "ssl" dependency groups below
+    "timm==1.0.22",                    # SAM3 image encoder
+    "clip",                            # SAM3 text encoder (ultralytics fork, see [tool.uv.sources])
+    "transformers==5.3.0",             # Grounding DINO (MG-GD baseline)
+    "huggingface-hub==1.5.0",
+    "ollama==0.5.3",
+    "spacy==3.8.7",
+    "en-core-web-sm",
+    # spaCy imports typer; typer and typer-slim (pulled in by weasel) install the same
+    # module, so both are pinned to one release to keep the files consistent
+    "typer==0.21.0",
+    "typer-slim==0.21.0",
+    "pycocotools==2.0.11",
+    "numpy==2.2.6",
+    "pandas==2.3.2",
+    "scipy==1.16.3",
+    "matplotlib==3.10.8",
+    "opencv-python==4.12.0.88",
+    "pillow==12.0.0",
+    "pyyaml==6.0.3",
+    "tqdm==4.67.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+# Ultralytics version used for MG-SAM-AL, LB, PPL, PPL-KCG, UB, MG-SAM and MG-GD (default).
+paper = ["ultralytics==8.3.246"]
+# PPL-KD (knowledge distillation, `distill_model`) and UTv2 (`Detect.forward_head`) need ultralytics 8.4.x:
+#   run_ssl python -m src.experiment --method ppl-kd ...   (separate .venv-ssl, see run_ssl.cmd / run_ssl.sh)
+ssl = ["ultralytics==8.4.138"]
+
+# ---------------------------------------------------------------------------
+# uv: CUDA 12.1 builds of PyTorch (Linux / Windows)
+# ---------------------------------------------------------------------------
+[tool.uv]
+package = false
+default-groups = ["dev", "paper"]
+conflicts = [[{ group = "paper" }, { group = "ssl" }]]
+# CUDA is required (SAM3, YOLO training): lock for Linux and Windows only
+environments = ["sys_platform == 'linux'", "sys_platform == 'win32'"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu121", marker = "sys_platform != 'darwin'" }]
+torchvision = [{ index = "pytorch-cu121", marker = "sys_platform != 'darwin'" }]
+clip = { git = "https://github.com/ultralytics/CLIP.git" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+# ---------------------------------------------------------------------------
+# ruff (linter + formatter)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["data", "runs", "resources", "outputs"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "B905",  # zip() without strict= (kept as in the experiments)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: trains/evaluates a YOLO model for a few iterations (CPU, ~1 min)",
+    "gpu: needs a CUDA GPU and the SAM3 weights in resources/sam3.pt",
+    "ollama: needs a running Ollama server with the vision model",
+    "ssl: PPL-KD / UTv2, needs ultralytics 8.4.x (run_ssl pytest -m ssl)",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
