@@ -86,7 +86,7 @@ YOLO format used in the paper.
 | chair, lamp, plant, table | `homeobjects_<class>` | OD | [HomeObjects-3K](https://docs.ultralytics.com/datasets/detect/homeobjects-3k/) |
 | vest | `construction-ppe_vest` | OD | [Construction-PPE](https://docs.ultralytics.com/datasets/detect/construction-ppe/) |
 | wheat1–4 | `wheat_arvalis_1`, `wheat_arvalis_3`, `wheat_ethz_1`, `wheat_rres_1` | OD | [Global Wheat Head Detection](https://www.global-wheat.com/) |
-| bee | `bee_subset_1` | OD | [Bee detection dataset](https://data.mendeley.com/) (Sledevic, 2024) |
+| bee | `bee_subset_1` | OD | [Bee detection dataset](https://data.mendeley.com/datasets/8gb9r2yhfc) (Sledevič & Matuzevičius, 2024) |
 | crack | `crack-seg` | IS | [Crack-seg](https://docs.ultralytics.com/datasets/segment/crack-seg/) |
 
 OD = object detection, IS = instance segmentation (detected automatically from the label format).
