@@ -161,11 +161,22 @@ PPL-KD / UTv2 results from `results_summary_per_run-PPL-KD_UT.csv` (mean ± std 
 dataset and total budget, as reported in the paper). Run them from the repository root:
 
 ```bash
-uv run python -m src.analysis.summarize_results                # AP50 tables (Tables 3, 5, 6)
+uv run python -m src.analysis.summarize_results                # AP50 tables (Tables 3, 6, 11)
 uv run python -m src.analysis.plot_ap50_vs_labeled_objects     # AP50 vs. labeling budget (Figure 6)
 uv run python -m src.analysis.wilcoxon_heatmap_ap50_by_budget  # pairwise Wilcoxon tests (Figure 7)
 uv run python -m src.analysis.cd_diagram_ap50_by_budget        # average ranks (Table 4)
+uv run python -m src.analysis.bootstrap_effect_size_by_budget  # effect sizes with bootstrap CIs (Table 5)
+uv run python -m src.analysis.plot_prompt_refinement_iterations  # validation AP50 vs. iteration (Figure 8)
 uv run python -m src.evaluation.experiment_prompt_timing       # runtime of the prompt refinement
+```
+
+Diversity analysis (Tables 9 and 10): DINOv2 ViT-S/14 embeddings of the labeled images and of the
+pseudo-labels, compared with the ground truth. The first step needs a GPU (or a lot of patience on CPU)
+and writes `outputs/diversity_dino_raw.csv`; the second step only summarizes it:
+
+```bash
+uv run python -m src.analysis.diversity_dino_embeddings --runs-root runs --data-root data/datasets
+uv run python -m src.analysis.summarize_diversity              # Tables 9 and 10 (LaTeX rows in outputs/)
 ```
 
 ---
